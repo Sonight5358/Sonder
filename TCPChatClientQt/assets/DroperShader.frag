@@ -20,12 +20,12 @@ void main()
 
     float glow = 0.0;
 
-    float amount = 3.0;
+    float amount = 5.0;
 
     for (float i = 0.0; i < amount; ++i)
     {
         float phase = fract(progress * 0.5 + float(i) / amount);
-        float position = phase * 30.0;
+        float position = phase * 79.0;
 
         vec2 waveHalfSize = halfSize - vec2(position);
         vec2 q = abs(p) - waveHalfSize + radius;
@@ -34,7 +34,7 @@ void main()
 
         float d = abs(distanceToWave);
 
-        float opacityStripe = 0.5;
+        float opacityStripe = 0.4;
 
         float stripe = (1.0 - smoothstep(0.5, 1.25, d)) * opacityStripe;
         float fade = sin(phase * PI);

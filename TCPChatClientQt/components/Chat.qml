@@ -137,31 +137,8 @@ Item{
         }
     }
 
-    Rectangle{
-        id: rectChatBottom
-        color: Qt.alpha(panelsColor, opacityPanels)
-        radius: windowsRadius
-
-        border.width: 1
-        border.color: borderColor
-
+    Item{
         anchors.fill: parent
-
-        Rectangle{
-            id: rectChatTop
-
-            anchors.fill: parent
-            anchors.margins: marginChatsField
-
-            gradient: defaultGrad
-            radius: 4
-
-            layer.enabled: true
-            layer.format: ShaderEffectSource.RGBA16F
-            layer.effect: ShaderEffect{
-                fragmentShader: "qrc:/shaders/assets/DitheringShader.frag.qsb"
-            }
-        }
 
         ListView{
             id: entireChat

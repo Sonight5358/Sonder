@@ -79,6 +79,8 @@ public:
 
     Q_INVOKABLE void connectToServer(const QString &address, const QString &nickname);
 
+    Q_INVOKABLE bool saveImage(const QString& source, const QUrl& destination);
+
 signals:
     void messageReceived(const QString& sender, const QString& text, qint64 timestamp, bool isHistory);
     void imageReceived(const QString& sender, const QString& url, qint64 timestamp, bool isHistory, const QSize size);

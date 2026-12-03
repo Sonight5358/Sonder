@@ -350,7 +350,7 @@ ApplicationWindow{
 
                 FileDialog{
                     id: imageDialog
-                    nameFilters: ["Images (*.png *.jpg *.jpeg *.webp)"]
+                    nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.jfif *.tif *.tiff *.tga)"]
 
                     onAccepted: {
                         chatClient.stageImage(selectedFile)

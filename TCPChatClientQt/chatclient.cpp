@@ -3,6 +3,7 @@
 #include "Address.h"
 #include "Retry.h"
 #include "HandshakeError.h"
+#include <QSaveFile>
 #include <unordered_map>
 
 #include <QDebug>
@@ -109,6 +110,50 @@ bool ChatClient::stageClipboard()
     stageBytes(bytes);
 
     return true;
+}
+
+bool ChatClient::saveImage(const QString& source, const QUrl& destination)
+{
+    int afterComma = source.indexOf(',') + 1;
+
+    if (afterComma <= 0)
+    {
+        qWarning() << "Failed to find comma";
+        return false;
+    }
+
+    QByteArray imageBytes = QByteArray::fromBase64(source.mid(afterComma).toLatin1());
+
+    if (imageBytes.isEmpty())
+    {
+        qWarning() << "Failed to save: empty bytes";
+        return false;
+    }
+
+    QSaveFile file(destination.toLocalFile());
+
+    if (!file.open(QIODeviceBase::WriteOnly))
+    {
+        qWarning() << "Failed to open image for saving:" << file.errorString();
+        return false;
+    }
+
+    qint64 written = file.write(imageBytes);
+
+    if (written != imageBytes.size())
+    {
+        qWarning() << "Failed to write image:" << file.errorString();
+        return false;
+    }
+
+    bool saved = file.commit();
+
+    if (!saved)
+    {
+        qWarning() << "Failed to save image:" << file.errorString();
+    }
+
+    return saved;
 }
 
 void ChatClient::sendStaged()

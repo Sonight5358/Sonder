@@ -3,6 +3,7 @@ import QtQuick.Effects
 import QtQuick.Controls.Basic
 import TCPChatClientQt
 import QtQml.Models
+import QtQuick.Dialogs
 
 Item{
     id: root
@@ -26,8 +27,21 @@ Item{
     property int menuIndex: -1
     property bool isAppShown
     property int startupDuration
+    property string imageSave: ""
     readonly property var nickPalette: ["#8B7FD6", "#A47FCF", "#9A8FC7", "#6F8FE0",
         "#5A9BD5", "#4FA3A5", "#5FAE84", "#7FA866"]
+
+    FileDialog{
+        id: saveDialog
+        title: "Save photo"
+        fileMode: FileDialog.SaveFile
+
+        onAccepted: {
+            if (!chatClient.saveImage(root.imageSave, selectedFile)){
+                console.warn("Failed to save photo")
+            }
+        }
+    }
 
     opacity: isAppShown ? 1 : 0
 
@@ -131,9 +145,28 @@ Item{
             property string iconName: "copy"
         }
         Action{
-            text: "Delete for yourself"
+            text: "Save as"
+            onTriggered: {
+                root.imageSave = messageModel.get(root.menuIndex).imageSource
+                const source = messageModel.get(root.menuIndex).imageSource
+
+                const begin = "data:image/".length
+                const end = source.indexOf(";")
+                const format = source.substring(begin, end)
+
+                saveDialog.defaultSuffix = format
+                saveDialog.nameFilters = ["Image (*." + format + ")"]
+                saveDialog.open()
+            }
+            property string iconName: "download"
+            property bool hideIt: true
+            enabled: root.menuIndex >= 0 && root.menuIndex < messageModel.count && messageModel.get(root.menuIndex).isImage
+        }
+        Action{
+            text: "Delete"
             onTriggered: root.deleteMessage(root.menuIndex)
             property string iconName: "trash"
+            property bool redIt: true
         }
     }
 

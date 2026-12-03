@@ -62,6 +62,7 @@ qt_add_qml_module(Sonder
         assets/icons/video.svg
         assets/icons/x.svg
         assets/icons/square-exclamation-point.svg
+        assets/icons/download.svg
         assets/sonder.ico
 )
 

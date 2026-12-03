@@ -59,6 +59,18 @@ Menu{
         leftPadding: 12
         rightPadding: 12
 
+        visible: enabled || !(action?.hideIt ?? false)
+        height: visible ? implicitHeight : 0
+
+        property color itemRed: highlighted && (action?.redIt ?? false) ? "#FF323C" : root.textColor
+
+        Behavior on itemRed{
+            ColorAnimation {
+                duration: 500
+                easing.type: Easing.OutCubic
+            }
+        }
+
         contentItem: RowLayout{
             opacity: enabled ? 1 : 0.35
 
@@ -71,12 +83,20 @@ Menu{
                 Layout.preferredWidth: 16
                 Layout.preferredHeight: 16
                 Layout.alignment: Qt.AlignVCenter
+
+                layer.enabled: true
+                layer.effect: MultiEffect{
+                    contrast: -1
+                    brightness: 0.5
+                    colorization: 1
+                    colorizationColor: menuItem.itemRed
+                }
             }
 
             Text{
                 text: menuItem.text
                 font: appTextFont
-                color: textColor
+                color: menuItem.itemRed
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignBaseline
 

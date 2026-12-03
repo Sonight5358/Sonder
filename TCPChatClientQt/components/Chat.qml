@@ -113,7 +113,7 @@ Item{
         appTextFont: root.appTextFont
         appSmallFont: root.appSmallFont
 
-        implicitWidth: 220
+        implicitWidth: 200
 
         onClosed: {
             root.menuIndex = -1
@@ -145,7 +145,7 @@ Item{
             property string iconName: "copy"
         }
         Action{
-            text: "Save as"
+            text: "Download"
             onTriggered: {
                 root.imageSave = messageModel.get(root.menuIndex).imageSource
                 const source = messageModel.get(root.menuIndex).imageSource

@@ -22,7 +22,7 @@ Item{
         color: Qt.rgba(0, 0, 0, opacityPanels - 0.15)
     }
 
-    Image{
+    AnimatedImage{
         id: photo
 
         anchors.fill: parent
@@ -34,6 +34,8 @@ Item{
 
         layer.enabled: true
         layer.smooth: true
+
+        onStatusChanged: playing = (status === Image.Ready)
 
         visible: false
     }

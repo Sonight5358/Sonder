@@ -20,12 +20,12 @@ void main()
 
     float glow = 0.0;
 
-    float amount = 5.0;
+    float amount = 4.0;
 
     for (float i = 0.0; i < amount; ++i)
     {
         float phase = fract(progress * 0.5 + float(i) / amount);
-        float position = phase * 79.0;
+        float position = phase * 45.0;
 
         vec2 waveHalfSize = halfSize - vec2(position);
         vec2 q = abs(p) - waveHalfSize + radius;

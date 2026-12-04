@@ -45,7 +45,7 @@ Item{
 
         Behavior on opacity{
             NumberAnimation{
-                duration: 300
+                duration: 350
                 easing.type: Easing.OutCubic
             }
         }
@@ -85,6 +85,7 @@ Item{
 
             onStatusChanged: {
                 root.open()
+                playing = (status === Image.Ready)
             }
 
             MouseArea{
@@ -97,7 +98,7 @@ Item{
                 target: root
                 property: "progress"
                 to: 0
-                duration: 300
+                duration: 350
                 easing.type: Easing.OutCubic
 
                 onFinished: {

@@ -27,6 +27,7 @@ Item{
         id: rectShadow
 
         anchors.fill: delegateBottom
+        visible: false ////
 
         radius: delegateBottom.radius
         blur: 20

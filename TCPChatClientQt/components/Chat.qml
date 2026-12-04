@@ -84,7 +84,6 @@ Item{
         }
     }
 
-
     function deleteMessage(i){
         if(i >= 0 && i < messageModel.count){
             messageModel.remove(i)
@@ -99,6 +98,8 @@ Item{
         let ind = Math.abs(h) % root.nickPalette.length
         return nickPalette[ind]
     }
+
+    signal openImageFromChat(string source, Item origin, bool isFailed, double timestamp, color badgeColor)
 
     ChatMenu{
         id: chatMenu
@@ -303,11 +304,17 @@ Item{
 
         DelegateChoice{
             roleValue: true
-            delegate: ImageDelegate {}
+
+            delegate: ImageDelegate{
+                onOpenImage: function(source, origin, isFailed, timestamp, badgeColor){
+                    root.openImageFromChat(source, origin, isFailed, timestamp, badgeColor)
+                }
+            }
         }
 
         DelegateChoice{
             roleValue: false
+
             delegate: MessageDelegate {}
         }
     }

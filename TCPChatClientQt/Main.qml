@@ -4,6 +4,7 @@ import QtQuick.Controls.Basic
 import "components"
 import TCPChatClientQt
 import QtQuick.Dialogs
+import QtQuick.Effects
 
 ApplicationWindow{
     id: appWindow
@@ -103,295 +104,333 @@ ApplicationWindow{
         }
     }
 
-    BackDropper{
-        id: rectChatBottom
+    Item{
+        anchors.fill: parent
 
-        anchors.top: parent.top
-        anchors.topMargin: appWindow.marginEl
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: appWindow.marginEl
-        anchors.left: rectLeft.right
-        anchors.leftMargin: marginEl
-        anchors.right: parent.right
-        anchors.rightMargin: appWindow.marginEl
+        layer.enabled: photoViewer.visible
+        layer.effect: MultiEffect{
+            blurEnabled: true
+            blurMax: 32
+            autoPaddingEnabled: false
+            blur: photoViewer.showBack ? 0.7 : 0
 
-        isAppShown: appWindow.isAppShown
-
-        onPhotoDropped: function(fileUrl){
-            chatClient.stageImage(fileUrl)
-        }
-    }
-
-    // Field with messages
-    Chat{
-        id: rectChat
-
-        anchors.top: parent.top
-        anchors.topMargin: appWindow.marginEl
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: appWindow.marginEl
-        anchors.left: rectLeft.right
-        anchors.leftMargin: marginEl
-        anchors.right: parent.right
-        anchors.rightMargin: appWindow.marginEl
-
-        panelsColor: appWindow.panelsColor
-        mainColor: appWindow.mainColor
-        textColor: appWindow.textColor
-        borderColor: appWindow.borderColor
-        myBorderColor: appWindow.myBorderColor
-        otherBorderColor: appWindow.otherBorderColor
-        opacityPanels: appWindow.opacityPanels
-        borderIdleOpacity: appWindow.borderIdleOpacity
-        opacityMenu: appWindow.opacityMenu
-        appSmallFont: appWindow.appSmallFont
-        appTextFont: appWindow.appTextFont
-        appTimeFont: appWindow.appTimeFont
-        defaultGrad: appWindow.defaultGrad
-        windowsRadius: appWindow.windowsRadius
-        marginChatsField: appWindow.marginChatsField
-        sendAreaHeight: rectChat.y + rectChat.height - messageSendArea.y
-
-        isAppShown: appWindow.isAppShown
-        startupDuration: appWindow.startupDuration
-    }
-
-    // List of chats
-    People{
-        id: rectLeft
-
-        anchors.left: parent.left
-        anchors.leftMargin: appWindow.marginEl
-        anchors.top: parent.top
-        anchors.topMargin: appWindow.marginEl
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: appWindow.marginEl
-
-        widthPanel: 300
-        panelsColor: appWindow.panelsColor
-        mainColor: appWindow.mainColor
-        textColor: appWindow.textColor
-        borderColor: appWindow.borderColor
-        opacityPanels: appWindow.opacityPanels
-        appTextFont: appWindow.appTextFont
-        defaultGrad: appWindow.defaultGrad
-        windowsRadius: appWindow.windowsRadius
-        marginChatsField: appWindow.marginChatsField
-        isAppShown: appWindow.isAppShown
-        startupDuration: appWindow.startupDuration
-
-        width: widthPanel
-
-        transform: Translate{
-            x: appWindow.isAppShown ? 0 : -(rectLeft.width + appWindow.marginEl)
-
-            Behavior on x{
+            Behavior on blur{
                 NumberAnimation{
-                    duration:  appWindow.startupDuration
-                    easing.type: Easing.OutCubic
-                }
-            }
-        }
-    }
-
-    // Area of sending messages with a button
-    MessageSendArea{
-        id: messageSendArea
-
-        onSendRequested: function(message){
-            rectChat.addMessage(settings.nickname, message, Date.now(), true)
-            chatClient.sendMessage(message)
-        }
-
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 27
-        anchors.left: rectLeft.right
-        anchors.leftMargin: 27
-        anchors.right: parent.right
-        anchors.rightMargin: 27
-
-        panelsColor: appWindow.panelsColor
-        mainColor: appWindow.mainColor
-        textColor: appWindow.textColor
-        borderColor: appWindow.borderColor
-        opacityPanels: appWindow.opacityPanels
-        borderIdleOpacity: appWindow.borderIdleOpacity
-        appTextFont: appWindow.appTextFont
-        appSmallFont: appWindow.appSmallFont
-        rightContentMargin: 54
-        marginChatsField: appWindow.marginChatsField
-        opacityMenu: appWindow.opacityMenu
-        isAppShown: appWindow.isAppShown
-        startupDuration: appWindow.startupDuration
-        windowsRadius: appWindow.windowsRadius
-
-        transform: Translate{
-            y: appWindow.isAppShown ? 0 : (messageSendArea.height * 2 + appWindow.marginEl)
-
-            Behavior on y{
-                NumberAnimation{
-                    duration: appWindow.startupDuration
+                    duration: 300
                     easing.type: Easing.OutCubic
                 }
             }
         }
 
-        onToButton: function(){
-            sendButton.startSend()
-        }
+        BackDropper{
+            id: rectChatBottom
 
-        onSendStagedRequested: function(url){
-            chatClient.sendStaged()
-        }
+            anchors.top: parent.top
+            anchors.topMargin: appWindow.marginEl
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: appWindow.marginEl
+            anchors.left: rectLeft.right
+            anchors.leftMargin: marginEl
+            anchors.right: parent.right
+            anchors.rightMargin: appWindow.marginEl
 
-        SendButton{
-            id: sendButton
+            isAppShown: appWindow.isAppShown
 
-            onClicked: {
-                messageSendArea.send()
+            onPhotoDropped: function(fileUrl){
+                chatClient.stageImage(fileUrl)
             }
+        }
 
-            anchors.bottom:messageSendArea.bottom
-            anchors.bottomMargin: (messageSendArea.minHeight - height) / 2
-            anchors.right: messageSendArea.right
-            anchors.rightMargin: (messageSendArea.minHeight - height) / 2
+        // Field with messages
+        Chat{
+            id: rectChat
 
-            isEmpty: !messageSendArea.canSend
+            anchors.top: parent.top
+            anchors.topMargin: appWindow.marginEl
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: appWindow.marginEl
+            anchors.left: rectLeft.right
+            anchors.leftMargin: marginEl
+            anchors.right: parent.right
+            anchors.rightMargin: appWindow.marginEl
+
+            panelsColor: appWindow.panelsColor
             mainColor: appWindow.mainColor
             textColor: appWindow.textColor
+            borderColor: appWindow.borderColor
+            myBorderColor: appWindow.myBorderColor
+            otherBorderColor: appWindow.otherBorderColor
+            opacityPanels: appWindow.opacityPanels
+            borderIdleOpacity: appWindow.borderIdleOpacity
             opacityMenu: appWindow.opacityMenu
             appSmallFont: appWindow.appSmallFont
-            borderColor: appWindow.borderColor
-            borderIdleOpacity: appWindow.borderIdleOpacity
+            appTextFont: appWindow.appTextFont
+            appTimeFont: appWindow.appTimeFont
+            defaultGrad: appWindow.defaultGrad
+            windowsRadius: appWindow.windowsRadius
+            marginChatsField: appWindow.marginChatsField
+            sendAreaHeight: rectChat.y + rectChat.height - messageSendArea.y
 
-            size: 52 - appWindow.marginChatsField * 2
-            radiusButton: size / 2
-            iconName: "globe"
-            tooltipText: isEmpty ? "Nothing to send" : "Send"
+            isAppShown: appWindow.isAppShown
+            startupDuration: appWindow.startupDuration
+
+            onOpenImageFromChat: function(source, origin, isFailed, timestamp, badgeColor){
+                const rect = origin.mapToItem(photoViewer, 0, 0, origin.width, origin.height)
+
+                photoViewer.opened = false
+                photoViewer.startRect = rect
+                photoViewer.origin = origin
+                photoViewer.source = source
+                photoViewer.isFailed = isFailed
+                photoViewer.timestamp = timestamp
+                photoViewer.badgeColor = badgeColor
+                photoViewer.visible = true
+
+                photoViewer.open()
+            }
         }
 
-        ElementButtonPaperclip{
-            id: paperClip
+        // List of chats
+        People{
+            id: rectLeft
 
-            anchors.bottom:messageSendArea.bottom
-            anchors.bottomMargin: (messageSendArea.minHeight - height) / 2
-            anchors.left: messageSendArea.left
-            anchors.leftMargin: (messageSendArea.minHeight - height) / 2
+            anchors.left: parent.left
+            anchors.leftMargin: appWindow.marginEl
+            anchors.top: parent.top
+            anchors.topMargin: appWindow.marginEl
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: appWindow.marginEl
 
+            widthPanel: 300
+            panelsColor: appWindow.panelsColor
             mainColor: appWindow.mainColor
             textColor: appWindow.textColor
-            opacityMenu: appWindow.opacityMenu
-            appSmallFont: appWindow.appSmallFont
             borderColor: appWindow.borderColor
-            borderIdleOpacity: appWindow.borderIdleOpacity
+            opacityPanels: appWindow.opacityPanels
+            appTextFont: appWindow.appTextFont
+            defaultGrad: appWindow.defaultGrad
+            windowsRadius: appWindow.windowsRadius
+            marginChatsField: appWindow.marginChatsField
+            isAppShown: appWindow.isAppShown
+            startupDuration: appWindow.startupDuration
 
-            opened: mediaMenu.visible
+            width: widthPanel
 
-            size: 52 - appWindow.marginChatsField * 2
-            radiusButton: size / 2
-            iconName: "paperclip"
-            tooltipText: "Add file"
-            toolTipVisible: !mediaMenu.visible
-            iconRot: mediaMenu.visible ? -75 : 0
+            transform: Translate{
+                x: appWindow.isAppShown ? 0 : -(rectLeft.width + appWindow.marginEl)
 
-            onClicked: {
-                if (mediaMenu.visible){
-                    mediaMenu.close()
+                Behavior on x{
+                    NumberAnimation{
+                        duration:  appWindow.startupDuration
+                        easing.type: Easing.OutCubic
+                    }
                 }
-                else{
-                    mediaMenu.open()
+            }
+        }
+
+        // Area of sending messages with a button
+        MessageSendArea{
+            id: messageSendArea
+
+            onSendRequested: function(message){
+                rectChat.addMessage(settings.nickname, message, Date.now(), true)
+                chatClient.sendMessage(message)
+            }
+
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 27
+            anchors.left: rectLeft.right
+            anchors.leftMargin: 27
+            anchors.right: parent.right
+            anchors.rightMargin: 27
+
+            panelsColor: appWindow.panelsColor
+            mainColor: appWindow.mainColor
+            textColor: appWindow.textColor
+            borderColor: appWindow.borderColor
+            opacityPanels: appWindow.opacityPanels
+            borderIdleOpacity: appWindow.borderIdleOpacity
+            appTextFont: appWindow.appTextFont
+            appSmallFont: appWindow.appSmallFont
+            rightContentMargin: 54
+            marginChatsField: appWindow.marginChatsField
+            opacityMenu: appWindow.opacityMenu
+            isAppShown: appWindow.isAppShown
+            startupDuration: appWindow.startupDuration
+            windowsRadius: appWindow.windowsRadius
+
+            transform: Translate{
+                y: appWindow.isAppShown ? 0 : (messageSendArea.height * 2 + appWindow.marginEl)
+
+                Behavior on y{
+                    NumberAnimation{
+                        duration: appWindow.startupDuration
+                        easing.type: Easing.OutCubic
+                    }
                 }
             }
 
-            ChatMenuMedia{
-                id: mediaMenu
+            onToButton: function(){
+                sendButton.startSend()
+            }
 
-                startY: -height - 10
-                x: -4
+            onSendStagedRequested: function(url){
+                chatClient.sendStaged()
+            }
+
+            SendButton{
+                id: sendButton
+
+                onClicked: {
+                    messageSendArea.send()
+                }
+
+                anchors.bottom:messageSendArea.bottom
+                anchors.bottomMargin: (messageSendArea.minHeight - height) / 2
+                anchors.right: messageSendArea.right
+                anchors.rightMargin: (messageSendArea.minHeight - height) / 2
+
+                isEmpty: !messageSendArea.canSend
+                mainColor: appWindow.mainColor
+                textColor: appWindow.textColor
+                opacityMenu: appWindow.opacityMenu
+                appSmallFont: appWindow.appSmallFont
+                borderColor: appWindow.borderColor
+                borderIdleOpacity: appWindow.borderIdleOpacity
+
+                size: 52 - appWindow.marginChatsField * 2
+                radiusButton: size / 2
+                iconName: "globe"
+                tooltipText: isEmpty ? "Nothing to send" : "Send"
+            }
+
+            ElementButtonPaperclip{
+                id: paperClip
+
+                anchors.bottom:messageSendArea.bottom
+                anchors.bottomMargin: (messageSendArea.minHeight - height) / 2
+                anchors.left: messageSendArea.left
+                anchors.leftMargin: (messageSendArea.minHeight - height) / 2
 
                 mainColor: appWindow.mainColor
-                panelsColor: appWindow.panelsColor
                 textColor: appWindow.textColor
-                borderColor: appWindow.borderColor
-                opacityPanels: appWindow.opacityPanels
                 opacityMenu: appWindow.opacityMenu
-                appTextFont: appWindow.appTextFont
                 appSmallFont: appWindow.appSmallFont
+                borderColor: appWindow.borderColor
                 borderIdleOpacity: appWindow.borderIdleOpacity
-                marginChatsField: appWindow.marginChatsField
 
-                implicitWidth: 200
+                opened: mediaMenu.visible
 
-                Action{
-                    text: "Photo"
-                    enabled: true
-                    onTriggered: imageDialog.open()
+                size: 52 - appWindow.marginChatsField * 2
+                radiusButton: size / 2
+                iconName: "paperclip"
+                tooltipText: "Add file"
+                toolTipVisible: !mediaMenu.visible
+                iconRot: mediaMenu.visible ? -75 : 0
 
-                    property string iconName: "image"
-                }
-                Action{
-                    text: "Video"
-                    enabled: true
-                    // onTriggered:
-                    property string iconName: "video"
-                }
-                Action{
-                    text: "Audio"
-                    enabled: true
-                    // onTriggered:
-                    property string iconName: "headphones"
-                }
-                Action{
-                    text: "File"
-                    enabled: true
-                    // onTriggered:
-                    property string iconName: "file"
+                onClicked: {
+                    if (mediaMenu.visible){
+                        mediaMenu.close()
+                    }
+                    else{
+                        mediaMenu.open()
+                    }
                 }
 
-                FileDialog{
-                    id: imageDialog
-                    nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.jfif *.tif *.tiff *.tga)"]
+                ChatMenuMedia{
+                    id: mediaMenu
 
-                    onAccepted: {
-                        chatClient.stageImage(selectedFile)
+                    startY: -height - 10
+                    x: -4
+
+                    mainColor: appWindow.mainColor
+                    panelsColor: appWindow.panelsColor
+                    textColor: appWindow.textColor
+                    borderColor: appWindow.borderColor
+                    opacityPanels: appWindow.opacityPanels
+                    opacityMenu: appWindow.opacityMenu
+                    appTextFont: appWindow.appTextFont
+                    appSmallFont: appWindow.appSmallFont
+                    borderIdleOpacity: appWindow.borderIdleOpacity
+                    marginChatsField: appWindow.marginChatsField
+
+                    implicitWidth: 200
+
+                    Action{
+                        text: "Photo"
+                        enabled: true
+                        onTriggered: imageDialog.open()
+
+                        property string iconName: "image"
+                    }
+                    Action{
+                        text: "Video"
+                        enabled: true
+                        // onTriggered:
+                        property string iconName: "video"
+                    }
+                    Action{
+                        text: "Audio"
+                        enabled: true
+                        // onTriggered:
+                        property string iconName: "headphones"
+                    }
+                    Action{
+                        text: "File"
+                        enabled: true
+                        // onTriggered:
+                        property string iconName: "file"
+                    }
+
+                    FileDialog{
+                        id: imageDialog
+                        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.jfif *.tif *.tiff *.tga)"]
+
+                        onAccepted: {
+                            chatClient.stageImage(selectedFile)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Info about current chat
+        ChatInformation{
+            id: chatInformation
+
+            anchors.top: parent.top
+            anchors.topMargin: chatTopMargin
+            anchors.left: rectLeft.right
+            anchors.leftMargin: chatLeftMargin
+            anchors.right: parent.right
+            anchors.rightMargin: chatRightMargin
+
+            marginChatsField: appWindow.marginChatsField
+            panelsColor: appWindow.panelsColor
+            mainColor: appWindow.mainColor
+            textColor: appWindow.textColor
+            borderColor: appWindow.borderColor
+            opacityPanels: appWindow.opacityPanels
+            appTextFont: appWindow.appTextFont
+            connectionStatus: appWindow.connectionStatus
+            isAppShown: appWindow.isAppShown
+            startupDuration: appWindow.startupDuration
+
+            transform: Translate{
+                y: appWindow.isAppShown ? 0 : -(chatInformation.height * 2 + appWindow.marginEl)
+
+                Behavior on y{
+                    NumberAnimation{
+                        duration: appWindow.startupDuration
+                        easing.type: Easing.OutCubic
                     }
                 }
             }
         }
     }
 
-    // Info about current chat
-    ChatInformation{
-        id: chatInformation
-
-        anchors.top: parent.top
-        anchors.topMargin: chatTopMargin
-        anchors.left: rectLeft.right
-        anchors.leftMargin: chatLeftMargin
-        anchors.right: parent.right
-        anchors.rightMargin: chatRightMargin
-
-        marginChatsField: appWindow.marginChatsField
-        panelsColor: appWindow.panelsColor
-        mainColor: appWindow.mainColor
-        textColor: appWindow.textColor
-        borderColor: appWindow.borderColor
-        opacityPanels: appWindow.opacityPanels
-        appTextFont: appWindow.appTextFont
-        connectionStatus: appWindow.connectionStatus
-        isAppShown: appWindow.isAppShown
-        startupDuration: appWindow.startupDuration
-
-        transform: Translate{
-            y: appWindow.isAppShown ? 0 : -(chatInformation.height * 2 + appWindow.marginEl)
-
-            Behavior on y{
-                NumberAnimation{
-                    duration: appWindow.startupDuration
-                    easing.type: Easing.OutCubic
-                }
-            }
-        }
+    PhotoViewer{
+        id: photoViewer
     }
 
     // Entry screen

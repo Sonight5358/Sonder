@@ -42,6 +42,7 @@ qt_add_qml_module(Sonder
         components/ImageDelegate.qml
         components/RoundedImage.qml
         components/BackDropper.qml
+        components/PhotoViewer.qml
 
     SOURCES chatclient.h chatclient.cpp clipboard.h clipboard.cpp notification.h notification.cpp
 

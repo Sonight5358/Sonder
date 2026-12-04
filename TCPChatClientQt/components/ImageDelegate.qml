@@ -22,6 +22,8 @@ Item{
     readonly property bool highlighted: hoverHandler.hovered
         || (chatMenu.visible && root.menuIndex === index)
 
+    signal openImage(string source, Item origin, bool isFailed, double timestamp, color badgeColor)
+
     height: Math.ceil(column.implicitHeight)
     width: ListView.view.width
 
@@ -52,11 +54,13 @@ Item{
         RoundedImage{
             id: photoFrame
 
+            property bool inViewer: false
+
             source: delegateRoot.imageSource
             radius: windowsRadius
 
-            scale: isSending === true || delegateRoot.isFailed === true ? 0.95 : 1
-            opacity: isSending === true || delegateRoot.isFailed === true ? 0.75 : 1
+            scale: isSending || delegateRoot.isFailed ? 0.95 : 1
+            opacity: inViewer ? 0 : (isSending || delegateRoot.isFailed ? 0.75 : 1)
 
             Behavior on scale{
                 NumberAnimation{
@@ -65,6 +69,8 @@ Item{
                 }
             }
             Behavior on opacity{
+                enabled: !photoFrame.inViewer
+
                 NumberAnimation{
                     duration: 150
                     easing.type: Easing.OutCubic
@@ -77,6 +83,8 @@ Item{
             x: delegateRoot.isMine ? delegateRoot.width - width - 22 : 22
 
             Rectangle{
+                id: rectSmt
+
                 width: delegateRoot.isFailed ? 54 : 35
                 height: 15
                 radius: 4
@@ -142,6 +150,12 @@ Item{
                         root.menuIndex = delegateRoot.index
                         chatMenu.popup()
                         chatMenu.textSelected = ""
+                    }
+                }
+                TapHandler{
+                    acceptedButtons: Qt.LeftButton
+                    onTapped: {
+                        delegateRoot.openImage(delegateRoot.imageSource, photoFrame, delegateRoot.isFailed, delegateRoot.timeStamp, rectSmt.color)
                     }
                 }
 

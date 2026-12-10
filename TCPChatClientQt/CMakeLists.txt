@@ -43,6 +43,10 @@ qt_add_qml_module(Sonder
         components/RoundedImage.qml
         components/BackDropper.qml
         components/PhotoViewer.qml
+        components/VideoDelegate.qml
+        components/RoundedVideo.qml
+        components/ProgressLoad.qml
+        components/ElementButtonPlay.qml
 
     SOURCES chatclient.h chatclient.cpp clipboard.h clipboard.cpp notification.h notification.cpp
 

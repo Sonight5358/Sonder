@@ -48,7 +48,7 @@ ApplicationWindow{
     property font appFont: Qt.font({family: manrope.name, weight: 600, pixelSize: 22})
     property font appTextFont: Qt.font({family: manrope.name, weight: 500, pixelSize: 18})
     property font appSmallFont: Qt.font({family: manrope.name, weight: 500, pixelSize: 14})
-    property font appTimeFont: Qt.font({family: manrope.name, weight: 500, pixelSize: 11})
+    property font appTimeFont: Qt.font({family: manrope.name, weight: 500, pixelSize: 11, features: { "tnum": 1 }})
     property bool notified: false
 
     property Gradient defaultGrad: Gradient{
@@ -307,7 +307,7 @@ ApplicationWindow{
             ElementButtonPaperclip{
                 id: paperClip
 
-                anchors.bottom:messageSendArea.bottom
+                anchors.bottom: messageSendArea.bottom
                 anchors.bottomMargin: (messageSendArea.minHeight - height) / 2
                 anchors.left: messageSendArea.left
                 anchors.leftMargin: (messageSendArea.minHeight - height) / 2

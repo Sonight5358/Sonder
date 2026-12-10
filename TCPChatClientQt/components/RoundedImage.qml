@@ -32,10 +32,14 @@ Item{
 
         layer.enabled: true
         layer.smooth: true
+        layer.effect: MultiEffect{
+                maskEnabled: true
+                maskSource: roundedMask
+        }
 
         onStatusChanged: playing = (status === Image.Ready)
 
-        visible: false
+        visible: true
     }
 
     Rectangle{
@@ -52,14 +56,5 @@ Item{
         layer.smooth: true
 
         visible: false
-    }
-
-    MultiEffect{
-        anchors.fill: parent
-        anchors.margins: 1
-
-        source: photo
-        maskEnabled: true
-        maskSource: roundedMask
     }
 }

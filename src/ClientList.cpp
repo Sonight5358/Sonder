@@ -56,16 +56,17 @@ void ClientList::BroadcastImage(const std::shared_ptr<Connection>& sender, std::
 	Sender(snapshot, sender, encoded, MessageType::CTSI);
 }
 
-void ClientList::BroadcastFile(const std::shared_ptr<Connection>& sender, std::string_view nick, std::string_view file)
+void ClientList::BroadcastFile(uint8_t type, const std::shared_ptr<Connection>& sender, std::string_view nick, std::string_view file)
 {
 	uint64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(
 		std::chrono::system_clock::now().time_since_epoch()).count();
 
 	std::vector<std::shared_ptr<Connection>> snapshot;
 
-	const std::string encodedId = EncodeUint32(sender->GetId());
+	std::string encodedType = EncodeUint8(type);
+	std::string encodedId = EncodeUint32(sender->GetId());
 	std::string encodedSize = EncodeUint32(static_cast<uint32_t>(file.size()));
-	std::string encoded = encodedId + encodedSize + EncodeTimestamp(now, nick);
+	std::string encoded = encodedType + encodedId + encodedSize + EncodeTimestamp(now, nick);
 
 	{
 		std::lock_guard<std::mutex> lock(mutex);

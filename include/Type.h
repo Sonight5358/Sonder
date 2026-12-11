@@ -6,7 +6,7 @@
 #include <optional>
 #include <stdexcept>
 
-inline constexpr uint8_t protocolVer = 6;
+inline constexpr uint8_t protocolVer = 7;
 
 enum class MessageType : uint8_t
 {
@@ -26,6 +26,12 @@ enum class RejectType : uint8_t
 {
 	OldClient,
 	WrongNick
+};
+
+enum class MediaType : uint8_t
+{
+	Photo,
+	Video
 };
 
 struct Packet
@@ -78,11 +84,18 @@ struct HistoryMessage
 };
 
 struct FileMessage
-{
+{	
+	MediaType type;
 	uint32_t id;
 	std::string nick;
 	uint32_t size;
 	uint64_t timestamp;
+};
+
+struct TypeSize
+{
+	uint8_t type;
+	uint32_t size;
 };
 
 inline std::string EncodeText(std::string_view nick, std::string_view text)
@@ -281,6 +294,15 @@ inline std::optional<HistoryMessage> DecodeHistory(std::string_view str)
 	return out;
 }
 
+inline std::string EncodeUint8(uint8_t number)
+{
+	std::string out;
+
+	out += static_cast<char>((number) & 0xFF);
+
+	return out;
+}
+
 inline std::string EncodeUint32(uint32_t number)
 {	
 	std::string out;
@@ -312,7 +334,14 @@ inline std::optional<uint32_t> DecodeUint32(std::string_view str)
 
 inline std::optional<FileMessage> DecodeFile(std::string_view str)
 {
-	std::optional<ClientID> clientId = DecodeClientID(str);
+	std::optional<ProtocolNNick> mediaType = DecodeHandshake(str);
+
+	if (!mediaType || (static_cast<MediaType>(mediaType->protocol) != MediaType::Photo && static_cast<MediaType>(mediaType->protocol) != MediaType::Video))
+	{
+		return std::nullopt;
+	}
+
+	std::optional<ClientID> clientId = DecodeClientID(mediaType->nick);
 
 	if (!clientId)
 	{
@@ -333,7 +362,28 @@ inline std::optional<FileMessage> DecodeFile(std::string_view str)
 		return std::nullopt;
 	}
 
-	FileMessage out = { clientId->id, timeDec->other, sizeDec->size, timeDec->time };
+	FileMessage out = { static_cast<MediaType>(mediaType->protocol), clientId->id, timeDec->other, sizeDec->size, timeDec->time };
+
+	return out;
+}
+
+inline std::optional<TypeSize> DecodeTypeSize(std::string_view str)
+{	
+	std::optional<ProtocolNNick> mediaType = DecodeHandshake(str);
+
+	if (!mediaType)
+	{
+		return std::nullopt;
+	}
+
+	std::optional<uint32_t> size = DecodeUint32(mediaType->nick);
+
+	if (!size)
+	{
+		return std::nullopt;
+	}
+
+	TypeSize out = { mediaType->protocol, *size };
 
 	return out;
 }

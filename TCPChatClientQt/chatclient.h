@@ -13,9 +13,16 @@
 #include <queue>
 #include <mutex>
 #include <condition_variable>
+#include <QMediaPlayer>
+#include <QMediaMetaData>
+#include <QMimeDatabase>
+#include <QMimeType>
+#include <QFileInfo>
 
 #include "WinsockInit.h"
 #include "Socket.h"
+
+#include "Type.h"
 
 struct UrlNSize
 {
@@ -26,12 +33,13 @@ struct UrlNSize
 enum class SendType
 {
     Text,
-    Image
+    Media
 };
 
 struct SendByType
 {
     SendType type;
+    MediaType mediaType;
     QByteArray bytes;
 };
 
@@ -46,7 +54,12 @@ private:
     std::thread clientThread;
     std::atomic<bool> isConnected = false;
     QByteArray staged;
+    QUrl stagedSource;
+    QSize stagedSize;
+    MediaType stagedType = MediaType::Photo;
     std::atomic<uint32_t> clientId = 0;
+
+    QMediaPlayer vidPlay;
 
     std::thread sendThread;
     std::queue<SendByType> outgoing;
@@ -69,6 +82,10 @@ public:
 
     Q_INVOKABLE void stageImage(const QUrl& url);
 
+    Q_INVOKABLE void stageVideo(const QUrl& url);
+
+    Q_INVOKABLE void stageFile(const QUrl& url);
+
     Q_INVOKABLE bool stageClipboard();
 
     Q_INVOKABLE void sendStaged();
@@ -80,6 +97,10 @@ public:
     Q_INVOKABLE void connectToServer(const QString &address, const QString &nickname);
 
     Q_INVOKABLE bool saveImage(const QString& source, const QUrl& destination);
+
+    Q_INVOKABLE bool saveVideo(const QUrl& source, const QUrl& destination);
+
+    Q_INVOKABLE QString fileSuffix(const QUrl& source);
 
 signals:
     void messageReceived(const QString& sender, const QString& text, qint64 timestamp, bool isHistory);
@@ -94,6 +115,10 @@ signals:
     void imageProgressChanged(quint32 sentBytes);
     void imageSent();
     void imageFailed();
+
+    // Video
+    void videoSendStarted(const QUrl& url, const QSize size, quint32 totalBytes);
+    void videoStaged(const QUrl& url, const QSize size);
 
     void connected();
     void disconnected();

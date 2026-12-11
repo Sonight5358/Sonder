@@ -27,7 +27,8 @@ Item{
     property int menuIndex: -1
     property bool isAppShown
     property int startupDuration
-    property string imageSave: ""
+    property string saveSource: ""
+    property string saveType: "photo"
     readonly property var nickPalette: ["#8B7FD6", "#A47FCF", "#9A8FC7", "#6F8FE0",
         "#5A9BD5", "#4FA3A5", "#5FAE84", "#7FA866"]
 
@@ -37,8 +38,18 @@ Item{
         fileMode: FileDialog.SaveFile
 
         onAccepted: {
-            if (!chatClient.saveImage(root.imageSave, selectedFile)){
-                console.warn("Failed to save photo")
+            if (saveType === "photo")
+            {
+                if (!chatClient.saveImage(root.saveSource, selectedFile)){
+                    console.warn("Failed to save photo")
+                }
+            }
+
+            if (saveType === "video")
+            {
+                if (!chatClient.saveVideo(root.saveSource, selectedFile)){
+                    console.warn("Failed to save video")
+                }
             }
         }
     }
@@ -58,13 +69,18 @@ Item{
 
     function addMessage(sender, text, timestamp, mine){
         messageModel.insert(0, {nick: sender, messageText: text, timeStamp: timestamp, isMine: mine,
-                                isImage: false, imageWidth: 0, imageHeight: 0, imageSource: "", totalToSend: 0,
-                            sentBytes: 0, isSending: false, isFailed: false})
+                                typeMedia: "text", imageWidth: 0, imageHeight: 0, imageSource: "", totalToSend: 0,
+                            sentBytes: 0, isSending: false, isFailed: false, videoSource: "", videoWidth: 0, videoHeight: 0})
     }
     function addImage(sender, url, timestamp, mine, width, height, total){
         messageModel.insert(0, {nick: sender, imageSource: url, timeStamp: timestamp, isMine: mine,
-                            messageText: "", isImage: true, imageWidth: width, imageHeight: height, totalToSend: total,
-                            sentBytes: 0, isSending: total > 0, isFailed: false})
+                            messageText: "", typeMedia: "photo", imageWidth: width, imageHeight: height, totalToSend: total,
+                            sentBytes: 0, isSending: total > 0, isFailed: false, videoSource: "", videoWidth: 0, videoHeight: 0})
+    }
+    function addVideo(sender, url, timestamp, mine, width, height, total){
+        messageModel.insert(0, {nick: sender, videoSource: String(url), timeStamp: timestamp, isMine: mine,
+                            messageText: "", typeMedia: "video", videoWidth: width, videoHeight: height, totalToSend: total,
+                            sentBytes: 0, isSending: total > 0, isFailed: false, imageSource: "", imageWidth: 0, imageHeight: 0})
     }
     function updateImageProgress(sent){
         for (let i = 0; i < messageModel.count; ++i){
@@ -100,6 +116,7 @@ Item{
     }
 
     signal openImageFromChat(string source, Item origin, bool isFailed, double timestamp, color badgeColor)
+    signal openVideoFromChat(string source, Item origin, bool isFailed, double timestamp, color badgeColor)
 
     ChatMenu{
         id: chatMenu
@@ -123,12 +140,20 @@ Item{
 
         Action{
             text: chatMenu.textSelected !== "" ? "Copy selection" : "Copy"
+            property bool hideIt: true
+            enabled: {
+                if (root.menuIndex < 0 || root.menuIndex >= messageModel.count){
+                    return false
+                }
+
+                const item = messageModel.get(root.menuIndex)
+
+                return item.typeMedia === "text" || item.typeMedia === "photo"
+            }
             onTriggered: {
                 const item = messageModel.get(root.menuIndex)
-                //const item = entireChat.itemAtIndex(root.menuIndex)
 
-
-                if (item.isImage){
+                if (item.typeMedia === "photo"){
                     Clipboard.setImage(item.imageSource)
                 }
 
@@ -148,20 +173,38 @@ Item{
         Action{
             text: "Download"
             onTriggered: {
-                root.imageSave = messageModel.get(root.menuIndex).imageSource
-                const source = messageModel.get(root.menuIndex).imageSource
+                const item = messageModel.get(root.menuIndex)
+                root.saveType = item.typeMedia
 
-                const begin = "data:image/".length
-                const end = source.indexOf(";")
-                const format = source.substring(begin, end)
+                if (root.saveType === "photo"){
+                    root.saveSource = item.imageSource
+                    const begin = "data:image/".length
+                    const end = root.saveSource.indexOf(";")
+                    const format = root.saveSource.substring(begin, end)
+                    saveDialog.defaultSuffix = format
+                    saveDialog.nameFilters = ["Image (*." + format + ")"]
+                }
 
-                saveDialog.defaultSuffix = format
-                saveDialog.nameFilters = ["Image (*." + format + ")"]
+                if (root.saveType === "video"){
+                    root.saveSource = item.videoSource
+                    const format = chatClient.fileSuffix(root.saveSource)
+                    saveDialog.defaultSuffix = format
+                    saveDialog.nameFilters = ["Video (*." + format + ")"]
+                }
+
                 saveDialog.open()
             }
             property string iconName: "download"
             property bool hideIt: true
-            enabled: root.menuIndex >= 0 && root.menuIndex < messageModel.count && messageModel.get(root.menuIndex).isImage
+            enabled: {
+                if (root.menuIndex < 0 || root.menuIndex >= messageModel.count){
+                    return false
+                }
+
+                const item = messageModel.get(root.menuIndex)
+
+                return item.typeMedia === "photo" || item.typeMedia === "video"
+            }
         }
         Action{
             text: "Delete"
@@ -300,10 +343,16 @@ Item{
     DelegateChooser{
         id: chooser
 
-        role: "isImage"
+        role: "typeMedia"
 
         DelegateChoice{
-            roleValue: true
+            roleValue: "text"
+
+            delegate: MessageDelegate {}
+        }
+
+        DelegateChoice{
+            roleValue: "photo"
 
             delegate: ImageDelegate{
                 onOpenImage: function(source, origin, isFailed, timestamp, badgeColor){
@@ -313,9 +362,13 @@ Item{
         }
 
         DelegateChoice{
-            roleValue: false
+            roleValue: "video"
 
-            delegate: MessageDelegate {}
+            delegate: VideoDelegate{
+                onOpenVideo: function(source, origin, isFailed, timestamp, badgeColor){
+                    root.openVideoFromChat(source, origin, isFailed, timestamp, badgeColor)
+                }
+            }
         }
     }
 }

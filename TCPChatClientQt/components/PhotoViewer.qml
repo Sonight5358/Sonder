@@ -132,8 +132,8 @@ Item{
                 }
             }
 
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 4
+            anchors.top: parent.top
+            anchors.topMargin: 4
             anchors.right: parent.right
             anchors.rightMargin: 4
 

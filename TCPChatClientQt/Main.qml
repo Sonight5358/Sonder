@@ -136,8 +136,8 @@ ApplicationWindow{
 
             isAppShown: appWindow.isAppShown
 
-            onPhotoDropped: function(fileUrl){
-                chatClient.stageImage(fileUrl)
+            onFileDropped: function(fileUrl){
+                chatClient.stageFile(fileUrl)
             }
         }
 
@@ -366,7 +366,7 @@ ApplicationWindow{
                     Action{
                         text: "Video"
                         enabled: true
-                        // onTriggered:
+                        onTriggered: videoDialog.open()
                         property string iconName: "video"
                     }
                     Action{
@@ -388,6 +388,15 @@ ApplicationWindow{
 
                         onAccepted: {
                             chatClient.stageImage(selectedFile)
+                        }
+                    }
+
+                    FileDialog{
+                        id: videoDialog
+                        nameFilters: ["Videos (*.mp4 *.mov *.webm *.mkv *.flv *.avi *.wmv *.asf)"]
+
+                        onAccepted: {
+                            chatClient.stageVideo(selectedFile)
                         }
                     }
                 }
@@ -509,6 +518,7 @@ ApplicationWindow{
         function onStageChanged(url, size){
             messageSendArea.stagedUrl = url
             if (messageSendArea.stagedUrl !== ""){
+                messageSendArea.shownType = "photo"
                 messageSendArea.shownUrl = messageSendArea.stagedUrl
             }
         }
@@ -553,6 +563,16 @@ ApplicationWindow{
                 updateScreen.reason = why
                 updateScreen.isShowed = true
             }
+        }
+
+        // Video
+        function onVideoSendStarted(url, size, total){
+            rectChat.addVideo(settings.nickname, url, Date.now(), true, size.width, size.height, total)
+        }
+        function onVideoStaged(url, size){
+            messageSendArea.shownType = "video"
+            messageSendArea.stagedUrl = url
+            messageSendArea.shownUrl = url
         }
     }
 

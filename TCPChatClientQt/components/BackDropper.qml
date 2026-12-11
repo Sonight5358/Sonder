@@ -3,7 +3,7 @@ import QtQuick 2.15
 Rectangle{
     id: rectChatBottom
 
-    signal photoDropped(url fileUrl)
+    signal fileDropped(url fileUrl)
 
     color: Qt.alpha(panelsColor, opacityPanels)
     radius: windowsRadius
@@ -56,8 +56,8 @@ Rectangle{
         enabled: isAppShown
 
         onDropped: function(drop){
-            if (drop.hasUrls && drop.urls.length === 1){
-                rectChatBottom.photoDropped(drop.urls[0])
+            if ( drop.hasUrls && drop.urls.length === 1){
+                rectChatBottom.fileDropped(drop.urls[0])
             }
         }
     }

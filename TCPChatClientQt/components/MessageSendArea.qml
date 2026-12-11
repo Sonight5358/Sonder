@@ -1,6 +1,7 @@
 import QtQuick 2.15
 import QtQuick.Controls.Basic
 import QtQuick.Effects
+import QtQml.Models
 
 Item{
     id: root
@@ -26,12 +27,13 @@ Item{
     readonly property bool highlighted: hoverHandler.hovered
                                         || messageField.activeFocus
                                         || contextMenu.visible
-    readonly property double contentHeight: messageHeight + (photoFrame.visible ? photoFrame.height + photoFrame.anchors.topMargin : 0)
+    readonly property double contentHeight: messageHeight + (attachment.visible ? attachment.height + attachment.anchors.topMargin : 0)
     readonly property double messageHeight: Math.max(minHeight, Math.min(200, messageField.implicitHeight + textPadding * 2))
     readonly property bool canSend: !isEmpty || stagedUrl !== ""
 
     property bool isAppShown
     property int startupDuration
+    property string shownType: "photo"
 
     opacity: isAppShown ? 1 : 0
     height: contentHeight
@@ -131,8 +133,8 @@ Item{
             radius: rectBottom.radius - marginChatsField
         }
 
-        RoundedImage{
-            id: photoFrame
+        Item{
+            id: attachment
 
             visible: opacity > 0
 
@@ -142,22 +144,38 @@ Item{
             anchors.left: parent.left
             anchors.leftMargin: 54
 
-            source: shownUrl
-            radius: windowsRadius
-            isShadow: false
-
             width: 100
             height: 100
 
             opacity: 0
             scale: 0.9
 
+            RoundedImage{
+                anchors.fill: parent
+
+                source: shownType === "photo" ? shownUrl : ""
+                radius: windowsRadius
+                isShadow: false
+
+                visible: shownType === "photo"
+            }
+
+            RoundedVideo{
+                anchors.fill: parent
+
+                source: shownType === "video" ? shownUrl : ""
+                radius: windowsRadius
+                isShadow: false
+
+                visible: shownType === "video"
+            }
+
             states: State{
                 name: "open"
                 when: stagedUrl !== ""
 
                 PropertyChanges{
-                    target: photoFrame
+                    target: attachment
                     opacity: 1
                     scale: 1
                 }
@@ -228,7 +246,7 @@ Item{
             Rectangle{
                 id: delegateBottom
 
-                anchors.fill: photoFrame
+                anchors.fill: attachment
 
                 color: "transparent"
                 radius: windowsRadius

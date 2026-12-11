@@ -10,7 +10,15 @@
 
 ChatClient::ChatClient(QObject *parent) : QObject(parent)
 {
-
+    connect(&vidPlay, &QMediaPlayer::metaDataChanged, this, [this]()
+    {
+        QSize size = vidPlay.metaData().value(QMediaMetaData::Resolution).toSize();
+        if (size.width() > 0 && size.height() > 0 && vidPlay.source() == stagedSource && stagedType == MediaType::Video && !staged.isEmpty())
+        {
+            stagedSize = size;
+            videoStaged(stagedSource, stagedSize);
+        }
+    });
 }
 
 void ChatClient::sendMessage(const QString &message)
@@ -33,7 +41,7 @@ void ChatClient::sendMessage(const QString &message)
 
         {
             std::lock_guard<std::mutex> lock(outgoingMutex);
-            outgoing.push({ SendType::Text, text }) ;
+            outgoing.push({ SendType::Text, {}, text });
         }
 
         outgoingReady.notify_one();
@@ -75,6 +83,60 @@ void ChatClient::stageImage(const QUrl& url)
     stageBytes(data);
 }
 
+void ChatClient::stageVideo(const QUrl& url)
+{
+    QFile file(url.toLocalFile());
+
+    bool result = file.open(QIODevice::ReadOnly);
+
+    if (result == false || file.size() <= 0 || file.size() > maxFileSize)
+    {
+        qWarning() << "Video cant be opened";
+        emit stageFailed("Video cant be opened");
+        return;
+    }
+
+    QByteArray data = file.readAll();
+
+    if (data.size() != file.size())
+    {
+        qWarning() << "Video size of read file isnt the same as opened";
+        emit stageFailed("Wrong video size");
+        return;
+    }
+
+    staged = data;
+    stagedType = MediaType::Video;
+    stagedSource = url;
+
+    stagedSize.setHeight(0);
+    stagedSize.setWidth(0);
+    vidPlay.setSource(QUrl());
+
+    vidPlay.setSource(url);
+}
+
+void ChatClient::stageFile(const QUrl& url)
+{
+    QMimeDatabase mimeD;
+    QMimeType mimeT = mimeD.mimeTypeForFile(url.toLocalFile());
+
+    if (mimeT.name().startsWith("image/"))
+    {
+        stageImage(url);
+    }
+
+    else if (mimeT.name().startsWith("video/"))
+    {
+        stageVideo(url);
+    }
+
+    else
+    {
+        stageFailed("Wrong type for staging");
+    }
+}
+
 void ChatClient::stageBytes(const QByteArray& bytes)
 {
     std::optional<UrlNSize> urlNsize = makeImageUrl(bytes);
@@ -86,6 +148,7 @@ void ChatClient::stageBytes(const QByteArray& bytes)
     }
 
     staged = bytes;
+    stagedType = MediaType::Photo;
 
     emit stageChanged(urlNsize->url, urlNsize->size);
 }
@@ -156,6 +219,16 @@ bool ChatClient::saveImage(const QString& source, const QUrl& destination)
     return saved;
 }
 
+bool ChatClient::saveVideo(const QUrl& source, const QUrl& destination)
+{
+    return QFile::copy(source.toLocalFile(), destination.toLocalFile());
+}
+
+QString ChatClient::fileSuffix(const QUrl& source)
+{
+    return QFileInfo(source.toLocalFile()).suffix();
+}
+
 void ChatClient::sendStaged()
 {
     if (isConnected == false)
@@ -172,24 +245,45 @@ void ChatClient::sendStaged()
 
     try
     {
-        std::optional<UrlNSize> urlNsize = makeImageUrl(staged);
-
-        if (!urlNsize)
+        switch (stagedType)
         {
-            qWarning() << "Invalid url";
-            return;
+        case MediaType::Photo:
+        {
+            std::optional<UrlNSize> urlNsize = makeImageUrl(staged);
+
+            if (!urlNsize)
+            {
+                qWarning() << "Invalid url";
+                return;
+            }
+
+            emit imageSendStarted(urlNsize->url, urlNsize->size, static_cast<quint32>(staged.size()));
+            break;
         }
 
-        emit imageSendStarted(urlNsize->url, urlNsize->size, static_cast<quint32>(staged.size()));
+        case MediaType::Video:
+        {
+            if (stagedSize.width() <= 0 || stagedSize.height() <= 0)
+            {
+                qWarning() << "Wrong video size";
+                emit stageFailed("Wrong video size");
+                return;
+            }
+
+            emit videoSendStarted(stagedSource, stagedSize, staged.size());
+            break;
+        }
+        }
 
         {
             std::lock_guard<std::mutex> lock(outgoingMutex);
-            outgoing.push( {SendType::Image, staged} );
+            outgoing.push( {SendType::Media, stagedType, staged} );
         }
 
         outgoingReady.notify_one();
 
         staged.clear();
+        stagedSource.clear();
         emit stageChanged("", QSize());
     }
 
@@ -230,6 +324,7 @@ void ChatClient::clearStaged()
     }
 
     staged.clear();
+    stagedSource.clear();
     emit stageChanged("", QSize());
 }
 
@@ -325,11 +420,11 @@ void ChatClient::sendLoop()
             break;
         }
 
-        case SendType::Image:
+        case SendType::Media:
         {
             try
             {
-                std::string encoded = EncodeUint32(static_cast<uint32_t>(bytes.size()));
+                std::string encoded = EncodeHandshake(static_cast<uint8_t>(job.mediaType), EncodeUint32(static_cast<uint32_t>(bytes.size())));
                 SendPacket(clientSocket, MessageType::FileBegin, encoded);
 
                 quint32 totalSent = 0;

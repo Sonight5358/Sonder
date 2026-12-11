@@ -73,6 +73,7 @@ void ReceiveThread(std::shared_ptr<Connection> Client, ClientList& list)
 		std::cout << *name << " joined" << '\n';
 
 		size_t fileSize = 0;
+		uint8_t fileType = 0;
 		std::string file;
 		bool isSending = false;
 
@@ -112,15 +113,18 @@ void ReceiveThread(std::shared_ptr<Connection> Client, ClientList& list)
 
 				std::cout << *name << ": file begin" << '\n';
 
-				std::optional<uint32_t> decoded = DecodeUint32(message->content);
-				if (!decoded || *decoded <= 0 || *decoded > maxFileSize)
+				std::optional<TypeSize> decoded = DecodeTypeSize(message->content);
+				
+				if (!decoded || decoded->size <= 0 || decoded->size > maxFileSize)
 				{
 					std::cerr << "Cant decode file begin" << '\n';
 					break;
 				}
 
 				isSending = true;
-				fileSize = static_cast<size_t>(*decoded);
+				fileSize = static_cast<size_t>(decoded->size);
+				fileType = decoded->type;
+
 				break;
 			}
 
@@ -147,7 +151,7 @@ void ReceiveThread(std::shared_ptr<Connection> Client, ClientList& list)
 				if (isSending && file.size() == fileSize)
 				{
 					std::cout << *name << ": file complete" << '\n';
-					list.BroadcastFile(Client, *name, file);
+					list.BroadcastFile(fileType, Client, *name, file);
 					fileSize = 0;
 					isSending = false;
 					file.clear();

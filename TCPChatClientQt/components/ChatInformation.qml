@@ -28,7 +28,7 @@ Item{
     Behavior on collapse{
         NumberAnimation{
             duration: root.collapsed ? 500 : 800
-            easing.type: Easing.OutCubic
+            easing.type: Easing.OutBack
         }
     }
 

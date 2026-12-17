@@ -114,7 +114,7 @@ Menu{
                 Behavior on scale{
                     NumberAnimation{
                         duration: 75
-                        easing.type: Easing.OutCubic
+                        easing.type: Easing.OutBack
                     }
                 }
 
@@ -124,7 +124,7 @@ Menu{
                     Behavior on x{
                         NumberAnimation{
                             duration: 75
-                            easing.type: Easing.OutCubic
+                            easing.type: Easing.OutBack
                         }
                     }
                 }
@@ -146,7 +146,7 @@ Menu{
             Behavior on opacity{
                 NumberAnimation{
                     duration: 75
-                    easing.type: Easing.OutCubic
+                    easing.type: Easing.OutBack
                 }
             }
         }
@@ -159,7 +159,7 @@ Menu{
                 from: startY + 14
                 to: startY
                 duration: 150
-                easing.type: Easing.OutCubic
+                easing.type: Easing.OutBack
             }
 
             NumberAnimation{
@@ -167,7 +167,7 @@ Menu{
                 from: 0
                 to: 1
                 duration: 150
-                easing.type: Easing.OutCubic
+                easing.type: Easing.OutBack
             }
         }
     }
@@ -179,7 +179,7 @@ Menu{
                 from: startY
                 to: startY + 14
                 duration: 150
-                easing.type: Easing.OutCubic
+                easing.type: Easing.OutBack
             }
 
             NumberAnimation{
@@ -187,7 +187,7 @@ Menu{
                 from: 1
                 to: 0
                 duration: 150
-                easing.type: Easing.OutCubic
+                easing.type: Easing.OutBack
             }
         }
     }

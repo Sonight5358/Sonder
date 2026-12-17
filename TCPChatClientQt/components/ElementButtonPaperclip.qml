@@ -35,7 +35,7 @@ Button{
         Behavior on rotation{
             NumberAnimation{
                 duration: 150
-                easing.type: Easing.OutCubic
+                easing.type: Easing.OutBack
             }
         }
 
@@ -88,7 +88,7 @@ Button{
                 Behavior on angle{
                     NumberAnimation{
                         duration: 150
-                        easing.type: Easing.OutCubic
+                        easing.type: Easing.OutBack
                     }
                 }
             }
@@ -122,7 +122,7 @@ Button{
         Behavior on color{
             ColorAnimation {
                 duration: 200
-                easing.type: Easing.OutCubic
+                easing.type: Easing.OutBack
             }
         }
     }

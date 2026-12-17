@@ -59,7 +59,7 @@ Item{
     Behavior on opacity{
         NumberAnimation{
             duration: startupDuration
-            easing.type: Easing.OutCubic
+            easing.type: Easing.OutBack
         }
     }
 
@@ -252,7 +252,7 @@ Item{
                         from: 0
                         to: 1
                         duration: 250
-                        easing.type: Easing.OutCubic
+                        easing.type: Easing.OutBack
                     }
 
                     NumberAnimation{
@@ -260,7 +260,7 @@ Item{
                         from: 0.75
                         to: 1
                         duration: 250
-                        easing.type: Easing.OutCubic
+                        easing.type: Easing.OutBack
                     }
                 }
             }
@@ -270,21 +270,21 @@ Item{
                     NumberAnimation{
                         properties: "y"
                         duration: 250
-                        easing.type: Easing.OutCubic
+                        easing.type: Easing.OutBack
                     }
 
                     NumberAnimation{
                         property: "opacity"
                         to: 1
                         duration: 250
-                        easing.type: Easing.OutCubic
+                        easing.type: Easing.OutBack
                     }
 
                     NumberAnimation{
                         property: "scale"
                         to: 1
                         duration: 250
-                        easing.type: Easing.OutCubic
+                        easing.type: Easing.OutBack
                     }
                 }
             }
@@ -296,7 +296,7 @@ Item{
                         from: 1
                         to: 0
                         duration: 250
-                        easing.type: Easing.OutCubic
+                        easing.type: Easing.OutBack
                     }
 
                     NumberAnimation{
@@ -304,7 +304,7 @@ Item{
                         from: 1
                         to: 0.75
                         duration: 250
-                        easing.type: Easing.OutCubic
+                        easing.type: Easing.OutBack
                     }
                 }
             }
@@ -313,7 +313,7 @@ Item{
                 NumberAnimation{
                     properties: "y"
                     duration: 250
-                    easing.type: Easing.OutCubic
+                    easing.type: Easing.OutBack
                 }
             }
 
@@ -331,7 +331,7 @@ Item{
                     Behavior on opacity{
                         NumberAnimation{
                             duration: 150
-                            easing.type: Easing.OutCubic
+                            easing.type: Easing.OutBack
                         }
                     }
                 }

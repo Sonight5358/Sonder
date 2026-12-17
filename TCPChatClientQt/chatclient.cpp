@@ -221,7 +221,58 @@ bool ChatClient::saveImage(const QString& source, const QUrl& destination)
 
 bool ChatClient::saveVideo(const QUrl& source, const QUrl& destination)
 {
-    return QFile::copy(source.toLocalFile(), destination.toLocalFile());
+    const QString sourcePath = QFileInfo(source.toLocalFile()).canonicalFilePath();
+    const QString destinationPath = QFileInfo(destination.toLocalFile()).canonicalFilePath();
+
+    if (!sourcePath.isEmpty() && !destinationPath.isEmpty() && sourcePath == destinationPath)
+    {
+        return true;
+    }
+
+    QFile origFile(source.toLocalFile());
+    if (!origFile.open(QIODevice::ReadOnly))
+    {
+        qWarning() << "Failed to open video file for saving:" << origFile.errorString();
+        return false;
+    }
+
+    QSaveFile file(destination.toLocalFile());
+
+    if (!file.open(QIODeviceBase::WriteOnly))
+    {
+        qWarning() << "Failed to open video for saving:" << file.errorString();
+        return false;
+    }
+
+    while (!origFile.atEnd())
+    {
+        QByteArray videoBytes = origFile.read(64 * 1024);
+
+        if (videoBytes.isEmpty())
+        {
+            qWarning() << "Failed to read video bytes:" << origFile.errorString();
+            return false;
+        }
+
+        qint64 written = file.write(videoBytes);
+
+        if (written != videoBytes.size())
+        {
+            qWarning() << "Failed to write video bytes:" << file.errorString();
+            return false;
+        }
+    }
+
+    origFile.close();
+
+    bool saved = file.commit();
+
+    if (!saved)
+    {
+        qWarning() << "Failed to save video:" << file.errorString();
+    }
+
+    return saved;
 }
 
 QString ChatClient::fileSuffix(const QUrl& source)

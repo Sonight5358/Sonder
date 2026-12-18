@@ -16,9 +16,39 @@ ChatClient::ChatClient(QObject *parent) : QObject(parent)
         if (size.width() > 0 && size.height() > 0 && vidPlay.source() == stagedSource && stagedType == MediaType::Video && !staged.isEmpty())
         {
             stagedSize = size;
-            videoStaged(stagedSource, stagedSize);
+            emit videoStaged(stagedSource, stagedSize);
         }
     });
+
+    connect(this, &ChatClient::videoCached, this, [this](const QString& sender, const QUrl& url, qint64 timestamp, bool isHistory)
+    {
+        auto* player = new QMediaPlayer(this);
+
+        connect(player, &QMediaPlayer::metaDataChanged, this, [this, player, sender, url, timestamp, isHistory, handled = false]() mutable
+        {
+            if (handled)
+            {
+                return;
+            }
+
+            QSize resolution = player->metaData().value(QMediaMetaData::Resolution).toSize();
+
+            if (resolution.width() > 0 && resolution.height() > 0)
+            {
+                handled = true;
+                emit videoReceived(sender, url, timestamp, isHistory, resolution);
+                player->deleteLater();
+            }
+        });
+
+        connect(player, &QMediaPlayer::errorOccurred, this, [player](QMediaPlayer::Error, const QString& errorString)
+        {
+            qWarning() << "Video loading error:" << errorString;
+            player->deleteLater();
+        });
+
+        player->setSource(url);
+    }, Qt::QueuedConnection);
 }
 
 void ChatClient::sendMessage(const QString &message)
@@ -133,7 +163,7 @@ void ChatClient::stageFile(const QUrl& url)
 
     else
     {
-        stageFailed("Wrong type for staging");
+        emit stageFailed("Wrong type for staging");
     }
 }
 
@@ -441,8 +471,8 @@ void ChatClient::sendLoop()
 
         const std::string_view bytes(job.bytes.constData(), static_cast<std::size_t>(job.bytes.size()));
 
-        switch (job.type){
-
+        switch (job.type)
+        {
         case SendType::Text:
         {
             try
@@ -518,7 +548,6 @@ void ChatClient::sendLoop()
         {
             break;
         }
-
         }
     }
 }
@@ -527,14 +556,12 @@ void ChatClient::receiveLoop(std::string address, std::string nickname)
 {
 	try
     {
-        // Client address
         sockaddr_in serverAddr = MakeAddress(address, 5358);
 
-		// Connection to server
 		RetryVoid(
 			[&]()
 			{
-                clientSocket.Connect(serverAddr); // Lambda func
+                clientSocket.Connect(serverAddr);
 			},
 			3,
 			std::chrono::seconds(1)
@@ -661,16 +688,39 @@ void ChatClient::receiveLoop(std::string address, std::string nickname)
                 if (pending.content.size() == pending.info.size)
                 {
                     qWarning() << "File bytes received:" << chunk->id << pending.content.size();
-                    std::optional<UrlNSize> urlNsize = makeImageUrl(QByteArray::fromStdString(pending.content));
 
-                    if (!urlNsize)
+                    switch (pending.info.type)
                     {
-                        pendingFile.erase(it);
-                        qWarning() << "Invalid url";
-                        continue;
+                    case MediaType::Photo:
+                    {
+                        std::optional<UrlNSize> urlNsize = makeImageUrl(QByteArray::fromStdString(pending.content));
+
+                        if (!urlNsize)
+                        {
+                            pendingFile.erase(it);
+                            qWarning() << "Invalid url";
+                            continue;
+                        }
+
+                        emit imageReceived(QString::fromStdString(pending.info.nick), urlNsize->url, static_cast<qint64>(pending.info.timestamp), message->type == MessageType::History, urlNsize->size);
+                        break;
                     }
 
-                    emit imageReceived(QString::fromStdString(pending.info.nick), urlNsize->url, static_cast<qint64>(pending.info.timestamp), message->type == MessageType::History, urlNsize->size);
+                    case MediaType::Video:
+                    {
+                        std::optional<QUrl> videoUrl = cacheVideo(pending.content);
+
+                        if (!videoUrl)
+                        {
+                            pendingFile.erase(it);
+                            qWarning() << "Invalid url";
+                            continue;
+                        }
+
+                        emit videoCached(QString::fromStdString(pending.info.nick), *videoUrl, static_cast<qint64>(pending.info.timestamp), message->type == MessageType::History);
+                        break;
+                    }
+                    }
 
                     qWarning() << "File complete " << chunk->id << ' ' << pending.content.size();
                     pendingFile.erase(it);
@@ -767,4 +817,55 @@ std::optional<UrlNSize> ChatClient::makeImageUrl(const QByteArray& bytes)
     QString url(QString::fromLatin1("data:image/" + format + ";base64," + bytes.toBase64()));
 
     return UrlNSize{ url, size };
+}
+
+std::optional<QUrl> ChatClient::cacheVideo(std::string_view bytes)
+{
+    QDir dir;
+    QString filePath = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+
+    if (!dir.mkpath(filePath))
+    {
+        qWarning() << "failed to create cache directoryl";
+        return std::nullopt;
+    }
+
+    QByteArray data = QByteArray::fromRawData(bytes.data(), static_cast<qsizetype>(bytes.size()));
+    QMimeDatabase database;
+    QString suffix = database.mimeTypeForData(data).preferredSuffix();
+
+    dir.setPath(filePath);
+
+    QString fileID = QUuid::createUuid().toString();
+
+    if (!suffix.isEmpty())
+    {
+        fileID += "." + suffix;
+    }
+
+    QString file = dir.filePath(fileID);
+
+    QSaveFile fileFin(file);
+
+    if (!fileFin.open(QIODevice::WriteOnly))
+    {
+        qWarning() << "failed to open file:" << fileFin.errorString();
+        return std::nullopt;
+    }
+
+    qint64 written = fileFin.write(bytes.data(), bytes.size());
+
+    if (written != bytes.size())
+    {
+        qWarning() << "wrong written size:" << fileFin.errorString();
+        return std::nullopt;
+    }
+
+    if (!fileFin.commit())
+    {
+        qWarning() << "failed to commit:" << fileFin.errorString();
+        return std::nullopt;
+    }
+
+    return QUrl::fromLocalFile(file);
 }

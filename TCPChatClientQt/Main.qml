@@ -566,6 +566,19 @@ ApplicationWindow{
         }
 
         // Video
+        function onVideoReceived(sender, url, timestamp, isHistory, size){
+            // sender, url, timestamp, mine, width, height
+            rectChat.addVideo(sender, url, timestamp, settings.nickname === sender, size.width, size.height, 0)
+
+            if ((!appWindow.active) && appWindow.notified === false && isHistory === false)
+            {
+                appWindow.alert(0)
+
+                Notification.notify(sender, "video")
+
+                appWindow.notified = true
+            }
+        }
         function onVideoSendStarted(url, size, total){
             rectChat.addVideo(settings.nickname, url, Date.now(), true, size.width, size.height, total)
         }

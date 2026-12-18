@@ -18,6 +18,10 @@
 #include <QMimeDatabase>
 #include <QMimeType>
 #include <QFileInfo>
+#include <QStandardPaths>
+#include <QDir>
+#include <QUuid>
+#include <QSaveFile>
 
 #include "WinsockInit.h"
 #include "Socket.h"
@@ -75,6 +79,8 @@ private:
 
     std::optional<UrlNSize> makeImageUrl(const QByteArray& bytes);
 
+    std::optional<QUrl> cacheVideo(std::string_view bytes);
+
 public:
     explicit ChatClient(QObject* parent = nullptr);
 
@@ -119,6 +125,8 @@ signals:
     // Video
     void videoSendStarted(const QUrl& url, const QSize size, quint32 totalBytes);
     void videoStaged(const QUrl& url, const QSize size);
+    void videoCached(const QString& sender, const QUrl& url, qint64 timestamp, bool isHistory);
+    void videoReceived(const QString& sender, const QUrl& url, qint64 timestamp, bool isHistory, const QSize size);
 
     void connected();
     void disconnected();

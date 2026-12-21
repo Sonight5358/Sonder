@@ -8,6 +8,7 @@ Item{
     property string source
     property int radius
     property bool isShadow: false
+    property alias volumeControl: video.volume
 
     readonly property bool playing: video.playbackState === MediaPlayer.PlayingState
     readonly property real dpr: Screen.devicePixelRatio
@@ -54,6 +55,7 @@ Item{
         anchors.margins: 1
 
         source: videoFrame.source
+        volume: 0.5
 
         layer.enabled: true
         layer.smooth: true

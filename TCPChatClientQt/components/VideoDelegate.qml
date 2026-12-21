@@ -100,8 +100,7 @@ Item{
                 height: 15
                 radius: 4
 
-                color: delegateRoot.isMine ? delegateRoot.highlighted ? Qt.lighter(myBorderColor, 1.5) : myBorderColor
-                : delegateRoot.highlighted ? Qt.lighter(otherBorderColor, 1.5) : otherBorderColor
+                color: Qt.alpha("#000000", 0.5) //delegateRoot.isMine ? delegateRoot.highlighted ? Qt.lighter(myBorderColor, 1.5) : myBorderColor : delegateRoot.highlighted ? Qt.lighter(otherBorderColor, 1.5) : otherBorderColor
 
                 Behavior on color{
                     ColorAnimation{
@@ -209,14 +208,31 @@ Item{
                 }
             }
 
-            Slider{
-                id: videoSlider
+            Rectangle{
+                id: rectPlayer
 
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 4
                 anchors.left: parent.left
                 anchors.leftMargin: 4
                 anchors.right: parent.right
+                anchors.rightMargin: 4
+
+                height: 24 + 8
+                radius: 4
+
+                color: Qt.alpha("#000000", 0.5)
+                opacity: videoSlider.opacity
+            }
+
+            Slider{
+                id: videoSlider
+
+                anchors.bottom: rectPlayer.bottom
+                anchors.bottomMargin: 4
+                anchors.left: rectPlayer.left
+                anchors.leftMargin: 4
+                anchors.right: rectPlayer.right
                 anchors.rightMargin: 4
 
                 height: 24
@@ -290,7 +306,7 @@ Item{
                     x: videoSlider.leftPadding + videoSlider.visualPosition * (videoSlider.availableWidth - width)
                     y: videoSlider.background.y + (videoSlider.background.height - height) / 2
 
-                    color: rectSmt.color
+                    color: textColor
 
                     border.width: 1
                     border.color: textColor
@@ -306,10 +322,101 @@ Item{
                 }
             }
 
+            Slider{
+                id: volumeSlider
+
+                anchors.bottom: vidLength.bottom
+                anchors.bottomMargin: 7
+                anchors.right: rectPlayer.right
+                anchors.rightMargin: 4
+
+                height: 24
+                width: 100
+                padding: 0
+
+                from: 0
+                to: 1
+                value: videoFrame.volumeControl
+
+                enabled: videoFrame.duration > 0 && !delegateRoot.isSending && !delegateRoot.isFailed
+                hoverEnabled: true
+
+                opacity: enabled && delegateRoot.highlighted ? 1 : 0
+                visible: opacity > 0
+
+                layer.enabled: true
+                layer.effect: MultiEffect{
+                    shadowEnabled: true
+                    shadowColor: "#000000"
+
+                    shadowOpacity: 1
+                    blurMax: 8
+                    shadowBlur: 0.3
+
+                    shadowHorizontalOffset: 0
+                    shadowVerticalOffset: 0
+                }
+
+                onMoved: {
+                    videoFrame.volumeControl = volumeSlider.value
+                }
+
+                Behavior on opacity{
+                    NumberAnimation{
+                        duration: 150
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                background: Rectangle{
+                    height: 2
+                    width: volumeSlider.availableWidth
+                    radius: height / 2
+
+                    x: volumeSlider.leftPadding
+                    y: volumeSlider.height - height - 4
+
+                    color: Qt.alpha(textColor, 0.25)
+
+                    Rectangle{
+                        height: 2
+                        width: parent.width * volumeSlider.visualPosition
+                        radius: height / 2
+
+                        color: textColor
+                    }
+                }
+
+                handle: Rectangle{
+                    height: 8
+                    width: 8
+                    radius: height / 2
+
+                    x: volumeSlider.leftPadding + volumeSlider.visualPosition * (volumeSlider.availableWidth - width)
+                    y: volumeSlider.background.y + (volumeSlider.background.height - height) / 2
+
+                    color: textColor
+
+                    border.width: 1
+                    border.color: textColor
+
+                    opacity: volumeSlider.hovered || volumeSlider.pressed ? 1 : 0
+
+                    Behavior on opacity{
+                        NumberAnimation{
+                            duration: 150
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                }
+            }
+
             Text{
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 6
-                anchors.left: parent.left
+                id: vidLength
+
+                anchors.bottom: rectPlayer.bottom
+                anchors.bottomMargin: 8
+                anchors.left: rectPlayer.left
                 anchors.leftMargin: 4
 
                 text: videoFrame.formatTime(videoFrame.position) + " / " + videoFrame.formatTime(videoFrame.duration)

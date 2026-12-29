@@ -107,12 +107,12 @@ ApplicationWindow{
     Item{
         anchors.fill: parent
 
-        layer.enabled: photoViewer.visible
+        layer.enabled: photoViewer.visible || videoViewer.visible
         layer.effect: MultiEffect{
             blurEnabled: true
             blurMax: 32
             autoPaddingEnabled: false
-            blur: photoViewer.showBack ? 0.7 : 0
+            blur: (photoViewer.showBack || videoViewer.showBack) ? 0.7 : 0
 
             Behavior on blur{
                 NumberAnimation{
@@ -187,6 +187,10 @@ ApplicationWindow{
                 photoViewer.visible = true
 
                 photoViewer.open()
+            }
+
+            onOpenVideoFromChat: function(source, origin){
+                videoViewer.open(origin, origin.parent)
             }
         }
 
@@ -440,6 +444,10 @@ ApplicationWindow{
 
     PhotoViewer{
         id: photoViewer
+    }
+
+    VideoViewer{
+        id: videoViewer
     }
 
     // Entry screen

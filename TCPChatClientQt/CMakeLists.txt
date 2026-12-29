@@ -47,6 +47,7 @@ qt_add_qml_module(Sonder
         components/RoundedVideo.qml
         components/ProgressLoad.qml
         components/ElementButtonPlay.qml
+        components/VideoViewer.qml
 
     SOURCES chatclient.h chatclient.cpp clipboard.h clipboard.cpp notification.h notification.cpp
 

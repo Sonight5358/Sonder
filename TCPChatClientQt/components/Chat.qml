@@ -116,7 +116,7 @@ Item{
     }
 
     signal openImageFromChat(string source, Item origin, bool isFailed, double timestamp, color badgeColor)
-    signal openVideoFromChat(string source, Item origin, bool isFailed, double timestamp, color badgeColor)
+    signal openVideoFromChat(string source, Item origin)
 
     ChatMenu{
         id: chatMenu
@@ -365,8 +365,8 @@ Item{
             roleValue: "video"
 
             delegate: VideoDelegate{
-                onOpenVideo: function(source, origin, isFailed, timestamp, badgeColor){
-                    root.openVideoFromChat(source, origin, isFailed, timestamp, badgeColor)
+                onOpenVideo: function(source, origin){
+                    root.openVideoFromChat(source, origin)
                 }
             }
         }

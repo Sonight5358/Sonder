@@ -16,6 +16,14 @@ Item{
     readonly property real maximize: startRect.width > 0 && startRect.height > 0 ? Math.min((width - 102) / startRect.width, (height - 102) / startRect.height) : 1
 
     visible: false
+
+    Binding{
+        target: root.origin
+        property: "viewerProgress"
+        value: root.progress
+        when: root.origin !== null
+    }
+
     onOpenedChanged: {
         openAnim.to = root.opened ? 1 : 0
         root.showBack = root.opened
@@ -81,6 +89,8 @@ Item{
                 if (!root.opened){
                     root.origin.parent = root.slot
                     root.visible = false
+                    root.origin = null
+                    root.slot = null
                 }
             }
         }

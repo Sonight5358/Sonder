@@ -20,7 +20,6 @@ Item{
     required property double sentBytes
     required property bool isSending
     required property bool isFailed
-
     readonly property bool highlighted: hoverHandler.hovered
         || (chatMenu.visible && root.menuIndex === index)
 
@@ -68,7 +67,7 @@ Item{
 
                 source: delegateRoot.videoSource
 
-                property bool inViewer: false
+                property real viewerProgress: 0
 
                 radius: windowsRadius
 
@@ -102,8 +101,9 @@ Item{
 
                     width: delegateRoot.isFailed ? 54 : 35
                     height: 15
-                    radius: 4
 
+                    radius: 4
+                    opacity: 1 - videoFrame.viewerProgress
                     color: Qt.alpha("#000000", 0.5) //delegateRoot.isMine ? delegateRoot.highlighted ? Qt.lighter(myBorderColor, 1.5) : myBorderColor : delegateRoot.highlighted ? Qt.lighter(otherBorderColor, 1.5) : otherBorderColor
 
                     Behavior on color{
@@ -169,6 +169,7 @@ Item{
 
                     color: "transparent"
                     radius: windowsRadius
+                    opacity: 1 - videoFrame.viewerProgress
 
                     border.width: 1
                     border.color: delegateRoot.isMine ? delegateRoot.highlighted ? Qt.lighter(myBorderColor, 1.5) : myBorderColor

@@ -34,13 +34,13 @@ Item{
         root.opened = false
     }
 
-    function open(vidItem, vidSlot){
+    function open(mediaItem, mediaSlot){
         if (root.visible){
             return
         }
 
-        root.origin = vidItem
-        root.slot = vidSlot
+        root.origin = mediaItem
+        root.slot = mediaSlot
         root.startRect = slot.mapToItem(root, 0, 0, slot.width, slot.height)
         root.progress = 0
         root.visible = true

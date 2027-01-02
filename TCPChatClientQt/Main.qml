@@ -107,12 +107,12 @@ ApplicationWindow{
     Item{
         anchors.fill: parent
 
-        layer.enabled: photoViewer.visible || videoViewer.visible
+        layer.enabled: viewer.visible
         layer.effect: MultiEffect{
             blurEnabled: true
             blurMax: 32
             autoPaddingEnabled: false
-            blur: (photoViewer.showBack || videoViewer.showBack) ? 0.7 : 0
+            blur: viewer.showBack ? 0.7 : 0
 
             Behavior on blur{
                 NumberAnimation{
@@ -174,23 +174,12 @@ ApplicationWindow{
             isAppShown: appWindow.isAppShown
             startupDuration: appWindow.startupDuration
 
-            onOpenImageFromChat: function(source, origin, isFailed, timestamp, badgeColor){
-                const rect = origin.mapToItem(photoViewer, 0, 0, origin.width, origin.height)
-
-                photoViewer.opened = false
-                photoViewer.startRect = rect
-                photoViewer.origin = origin
-                photoViewer.source = source
-                photoViewer.isFailed = isFailed
-                photoViewer.timestamp = timestamp
-                photoViewer.badgeColor = badgeColor
-                photoViewer.visible = true
-
-                photoViewer.open()
+            onOpenImageFromChat: function(source, origin){
+                viewer.open(origin, origin.parent)
             }
 
             onOpenVideoFromChat: function(source, origin){
-                videoViewer.open(origin, origin.parent)
+                viewer.open(origin, origin.parent)
             }
         }
 
@@ -442,12 +431,8 @@ ApplicationWindow{
         }
     }
 
-    PhotoViewer{
-        id: photoViewer
-    }
-
-    VideoViewer{
-        id: videoViewer
+    Viewer{
+        id: viewer
     }
 
     // Entry screen
